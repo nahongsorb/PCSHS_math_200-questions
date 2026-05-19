@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>จุฬาภรณ์ คณิต New Final 🔖 - Full App</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 20px 10px;
+            margin: 0;
+            overflow-x: hidden;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            max-width: 750px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 5px;
+            font-size: 1.6em;
+        }
+        
+        .description {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+            font-size: 0.95em;
+        }
+
+        /* Nav Bar - Horizontal Scroll */
+        .nav-bar-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+        
+        .nav-bar {
+            display: flex;
+            overflow-x: auto;
+            gap: 12px;
+            padding: 5px;
+            scroll-behavior: smooth;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+        }
+        
+        .nav-bar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border-radius: 30px;
+            background: #ecf0f1;
+            color: #7f8c8d;
+            white-space: nowrap;
+            border: 2px solid transparent;
+            cursor: pointer;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            font-size: 1em;
+            transition: all 0.3s ease;
+            outline: none;
+            flex-shrink: 0;
+        }
+
+        .nav-btn:hover {
+            background: #e0e6e8;
+        }
+
+        .nav-btn.active {
+            background: #3498db;
+            color: white;
+            box-shadow: 0 4px 10px rgba(52,152,219,0.3);
+        }
+        
+        .nav-btn.completed-tab {
+            background: #2ecc71;
+            color: white;
+            box-shadow: 0 4px 10px rgba(46, 204, 113, 0.3);
+        }
+
+        /* Problem Section */
+        .problem-section {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .problem-section.active {
+            display: block;
+        }
+
+        .problem-box {
+            background: #e8f4f8;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.15em;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border-left: 6px solid #3498db;
+            color: #2980b9;
+            line-height: 1.5;
+        }
+
+        .hint-box {
+            background: #fdfae3;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 0.95em;
+            margin-bottom: 20px;
+            border-left: 4px solid #f1c40f;
+            color: #8a6d3b;
+        }
+
+        .step-container {
+            margin-bottom: 15px;
+            padding: 18px;
+            border: 2px solid #ecf0f1;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            background-color: #ffffff;
+        }
+        
+        .step-container.completed {
+            border-color: #2ecc71;
+            background-color: #f9fffb;
+        }
+
+        .step-title {
+            font-weight: 600;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .step-container.completed .step-title {
+            color: #27ae60;
+        }
+
+        .equation {
+            font-size: 1.15em;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            color: #2c3e50;
+        }
+
+        /* Dependent Values (Hidden until revealed) */
+        .dep-val {
+            display: inline-block;
+            min-width: 30px;
+            text-align: center;
+            color: #bdc3c7;
+            border-bottom: 2px dashed #bdc3c7;
+            transition: all 0.3s ease;
+        }
+
+        .dep-val.revealed {
+            color: #2c3e50;
+            border-bottom: 2px solid transparent;
+            font-weight: 600;
+        }
+
+        /* Fraction CSS */
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            vertical-align: middle;
+            margin: 0 0.3em;
+            text-align: center;
+        }
+        .frac > span { padding: 0.1em; display: block; line-height: 1.2; }
+        .frac span.bottom { border-top: 2px solid #2c3e50; }
+
+        input[type="text"] {
+            width: 55px;
+            padding: 6px;
+            font-size: 1em;
+            text-align: center;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            color: #34495e;
+            background-color: #fafafa;
+        }
+
+        input[type="text"]:focus {
+            border-color: #3498db;
+            background-color: #fff;
+        }
+
+        input[type="text"].correct {
+            background-color: #2ecc71;
+            border-color: #27ae60;
+            color: white;
+            box-shadow: 0 2px 8px rgba(46, 204, 113, 0.3);
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            color: #27ae60;
+            font-weight: 600;
+            font-size: 1.15em;
+            margin-top: 25px;
+            padding: 15px;
+            background: #eafaf1;
+            border-radius: 12px;
+            border: 2px solid #2ecc71;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Bottom Nav */
+        .bottom-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+        }
+
+        .bottom-btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            background: #34495e;
+            color: white;
+            border: none;
+            font-family: 'Prompt', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .bottom-btn:hover:not(:disabled) {
+            background: #2c3e50;
+        }
+
+        .bottom-btn:disabled {
+            background: #bdc3c7;
+            cursor: not-allowed;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        @media (max-width: 480px) {
+            .container { padding: 15px; }
+            input[type="text"] { width: 45px; }
+            .bottom-btn { padding: 10px 15px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>จุฬาภรณ์ คณิต New Final 🔖</h1>
+    <p class="description">เลือกข้อที่ต้องการฝึกทำจากแถบด้านล่าง (เลื่อนซ้ายขวาได้)</p>
+    
+    <!-- Top Nav Bar (Horizontal Scroll) -->
+    <div class="nav-bar-container">
+        <div class="nav-bar" id="navBar">
+            <button class="nav-btn active" data-index="0" data-target="q1">ข้อ 1</button>
+            <button class="nav-btn" data-index="1" data-target="q2">ข้อ 2</button>
+            <button class="nav-btn" data-index="2" data-target="q3">ข้อ 3</button>
+            <button class="nav-btn" data-index="3" data-target="q4">ข้อ 4</button>
+            <button class="nav-btn" data-index="4" data-target="q5">ข้อ 5</button>
+            <button class="nav-btn" data-index="5" data-target="q6">ข้อ 6</button>
+            <button class="nav-btn" data-index="6" data-target="q7">ข้อ 7</button>
+            <button class="nav-btn" data-index="7" data-target="q8">ข้อ 8</button>
+            <button class="nav-btn" data-index="8" data-target="q9">ข้อ 9</button>
+            <button class="nav-btn" data-index="9" data-target="q10">ข้อ 10</button>
+        </div>
+    </div>
+
+    <!-- Content Sections -->
+    <div id="content">
+        <!-- ================= ข้อ 1 ================= -->
+        <div class="problem-section active" id="q1">
+            <div class="problem-box">ข้อ 1: ผลลัพธ์ของ 25 − ( 9 × 6 ÷ 3 ) + ( 7 × 2 ) + ( 4 × 2 ÷ 8 ) เท่ากับเท่าใด</div>
+            <div class="hint-box"><b>ลำดับในการคิด:</b> วงเล็บ → ยกกำลัง → คูณ หาร → บวก ลบ</div>
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: คำนวณวงเล็บแรก ( 9 × 6 ÷ 3 )</div>
+                <div class="equation">= 54 ÷ 3 = <input type="text" id="q1-1" class="answer-input" data-answer="18" data-step="1" placeholder="?"></div>
+            </div>
+            <div class="step-container" data-step="2">
+                <div class="step-title">ขั้นตอนที่ 2: คำนวณวงเล็บที่สองและสาม</div>
+                <div class="equation">
+                    ( 7 × 2 ) = <input type="text" id="q1-2" class="answer-input" data-answer="14" data-step="2" placeholder="?"> 
+                    และ ( 4 × 2 ÷ 8 ) = <input type="text" id="q1-3" class="answer-input" data-answer="1" data-step="3" placeholder="?">
+                </div>
+            </div>
+            <div class="step-container" data-step="4">
+                <div class="step-title">ขั้นตอนที่ 3: นำผลลัพธ์มาบวกลบกันจากซ้ายไปขวา</div>
+                <div class="equation">
+                    25 − <span class="dep-val" data-ref="q1-1">?</span> 
+                    + <span class="dep-val" data-ref="q1-2">?</span> 
+                    + <span class="dep-val" data-ref="q1-3">?</span> 
+                    = <input type="text" class="answer-input" data-answer="22" data-step="4" placeholder="?">
+                </div>
+            </div>
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 22 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 2 ================= -->
+        <div class="problem-section" id="q2">
+            <div class="problem-box">ข้อ 2: ผลลัพธ์ของ 7 × 7 − 7 + 7 ÷ 7 เท่ากับเท่าใด</div>
+            <div class="hint-box"><b>ข้อควรระวัง:</b> ไม่มีวงเล็บ ต้องทำ คูณ/หาร ก่อน บวก/ลบ เสมอ!</div>
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: จัดกลุ่ม คูณ และ หาร ก่อน</div>
+                <div class="equation">( 7 × 7 ) − 7 + ( 7 ÷ 7 )</div>
+                <div class="equation" style="margin-top: 5px;">
+                    = <input type="text" id="q2-1" class="answer-input" data-answer="49" data-step="1" placeholder="?"> 
+                    − 7 + 
+                    <input type="text" id="q2-2" class="answer-input" data-answer="1" data-step="2" placeholder="?">
+                </div>
+            </div>
+            <div class="step-container" data-step="3">
+                <div class="step-title">ขั้นตอนที่ 2: ทำบวกลบจากซ้ายไปขวา</div>
+                <div class="equation">
+                    <span class="dep-val" data-ref="q2-1">?</span> 
+                    − 7 + 
+                    <span class="dep-val" data-ref="q2-2">?</span> 
+                    = <input type="text" class="answer-input" data-answer="43" data-step="3" placeholder="?">
+                </div>
+            </div>
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 43 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 3 ================= -->
+        <div class="problem-section" id="q3">
+            <div class="problem-box">ข้อ 3: ผลลัพธ์ของ 23 × 37 + 23 × 23 + 17 × 60 เป็นเท่าใด</div>
+            <div class="hint-box"><b>เทคนิค:</b> ใช้สมบัติการแจกแจง (ดึงตัวร่วม) <code>(a × b) + (a × c) = a × (b + c)</code></div>
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: ดึงตัวร่วม 23 จากสองพจน์แรก</div>
+                <div class="equation">
+                    23 × ( 37 + <input type="text" id="q3-1" class="answer-input" data-answer="23" data-step="1" placeholder="?"> ) + 17 × 60
+                </div>
+                <div class="equation" style="margin-top: 5px;">
+                    จะได้เป็น 23 × <input type="text" id="q3-2" class="answer-input" data-answer="60" data-step="2" placeholder="?"> + 17 × 60
+                </div>
+            </div>
+            <div class="step-container" data-step="3">
+                <div class="step-title">ขั้นตอนที่ 2: ดึงตัวร่วม 60 ออกจากสมการใหม่</div>
+                <div class="equation">
+                    <span class="dep-val" data-ref="q3-2">?</span> 
+                    × ( 23 + <input type="text" id="q3-3" class="answer-input" data-answer="17" data-step="3" placeholder="?"> )
+                </div>
+            </div>
+            <div class="step-container" data-step="4">
+                <div class="step-title">ขั้นตอนที่ 3: คำนวณผลลัพธ์สุดท้าย</div>
+                <div class="equation">
+                    <span class="dep-val" data-ref="q3-2">?</span> 
+                    × 40 = <input type="text" class="answer-input" data-answer="2400" data-step="4" placeholder="?">
+                </div>
+            </div>
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 2400 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 4 ================= -->
+        <div class="problem-section" id="q4">
+            <div class="problem-box">
+                ข้อ 4: ผลลัพธ์ของ 
+                2<div class="frac"><span>5</span><span class="bottom">8</span></div> × <div class="frac"><span>16</span><span class="bottom">15</span></div> 
+                − <div class="frac"><span>11</span><span class="bottom">20</span></div> 
+                + <div class="frac"><span>2</span><span class="bottom">3</span></div> ÷ <div class="frac"><span>8</span><span class="bottom">9</span></div> เท่ากับเท่าใด
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> แปลงจำนวนคละเป็นเศษเกิน และเปลี่ยน หารเศษส่วน เป็นการคูณกลับเศษเป็นส่วน</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: คำนวณวงเล็บการคูณและการหาร</div>
+                <div class="equation">
+                    ( <div class="frac"><span>21</span><span class="bottom">8</span></div> × <div class="frac"><span>16</span><span class="bottom">15</span></div> ) 
+                    และ ( <div class="frac"><span>2</span><span class="bottom">3</span></div> × <div class="frac"><span>9</span><span class="bottom">8</span></div> )
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    วงเล็บแรกได้ = <div class="frac"><span><input type="text" id="q4-1" class="answer-input" data-answer="14" data-step="1" placeholder="?"></span><span class="bottom"><input type="text" id="q4-2" class="answer-input" data-answer="5" data-step="2" placeholder="?"></span></div>
+                    &nbsp;&nbsp; วงเล็บสองได้ = <div class="frac"><span><input type="text" id="q4-3" class="answer-input" data-answer="3" data-step="3" placeholder="?"></span><span class="bottom"><input type="text" id="q4-4" class="answer-input" data-answer="4" data-step="4" placeholder="?"></span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="5">
+                <div class="step-title">ขั้นตอนที่ 2: นำมาบวกลบโดยทำส่วนให้เท่ากัน (หา ค.ร.น.)</div>
+                <div class="equation">
+                    สมการใหม่: 
+                    <div class="frac"><span><span class="dep-val" data-ref="q4-1">?</span></span><span class="bottom"><span class="dep-val" data-ref="q4-2">?</span></span></div> 
+                    − <div class="frac"><span>11</span><span class="bottom">20</span></div> 
+                    + <div class="frac"><span><span class="dep-val" data-ref="q4-3">?</span></span><span class="bottom"><span class="dep-val" data-ref="q4-4">?</span></span></div>
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    ค.ร.น. ของส่วน 5, 20, 4 คือ 20 จะได้: 
+                    <div class="frac"><span>56</span><span class="bottom">20</span></div> − <div class="frac"><span>11</span><span class="bottom">20</span></div> + <div class="frac"><span>15</span><span class="bottom">20</span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="6">
+                <div class="step-title">ขั้นตอนที่ 3: คำนวณผลลัพธ์</div>
+                <div class="equation">
+                    <div class="frac"><span>56 − 11 + 15</span><span class="bottom">20</span></div> = <div class="frac"><span><input type="text" id="q4-5" class="answer-input" data-answer="60" data-step="5" placeholder="?"></span><span class="bottom"><input type="text" class="answer-input" data-answer="20" data-step="6" placeholder="?"></span></div> 
+                    = <input type="text" class="answer-input" data-answer="3" data-step="7" placeholder="?">
+                </div>
+            </div>
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 3 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 5 ================= -->
+        <div class="problem-section" id="q5">
+            <div class="problem-box">
+                ข้อ 5: ผลลัพธ์ของ 2 ÷ [ 3 ÷ ( 4 ÷ 5 ) ÷ 6 ÷ 7 ÷ 8 ÷ 9 ÷ 10 ] ÷ 28
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> ทยอยเปลี่ยนหารเป็นคูณและกลับเศษส่วน จากนั้นใช้การ <b>ตัดทอนตัวเลข</b> แทนการคูณเลขจำนวนมาก</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: จัดรูปก้อนในวงเล็บใหญ่</div>
+                <div class="equation">เปลี่ยน <code>4 ÷ 5</code> เป็น <code>4/5</code> และเปลี่ยนหารตัวอื่นๆ เป็นคูณกลับเศษเป็นส่วน</div>
+                <div class="equation" style="margin-top: 10px;">
+                    = [ 3 × <div class="frac"><span>5</span><span class="bottom">4</span></div> × <div class="frac"><span>1</span><span class="bottom">6</span></div> × <div class="frac"><span>1</span><span class="bottom">7</span></div> × ... × <div class="frac"><span>1</span><span class="bottom">10</span></div> ]
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    รวมตัวเศษและตัวส่วน: <div class="frac"><span>3 × <input type="text" id="q5-1" class="answer-input" data-answer="5" data-step="1" placeholder="?"></span><span class="bottom">4 × 6 × 7 × 8 × 9 × 10</span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="2">
+                <div class="step-title">ขั้นตอนที่ 2: นำไปแทนในสมการตั้งต้นและเปลี่ยนหารเป็นคูณ</div>
+                <div class="equation">จากสมการ <code>2 ÷ [ ก้อนวงเล็บใหญ่ ] ÷ 28</code> เปลี่ยนหารเป็นคูณทั้งหมด</div>
+                <div class="equation" style="margin-top: 10px;">
+                    = 2 × <div class="frac"><span>4 × 6 × 7 × 8 × 9 × 10</span><span class="bottom">3 × <span class="dep-val" data-ref="q5-1">?</span></span></div> × <div class="frac"><span><input type="text" class="answer-input" data-answer="1" data-step="2" placeholder="?"></span><span class="bottom">28</span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="3">
+                <div class="step-title">ขั้นตอนที่ 3: ทำการตัดทอนตัวเลข (อิงตามเฉลย)</div>
+                <div class="equation">
+                    นำตัวเลขเศษและส่วนมาตัดทอนกัน (เช่น 4 × 7 = 28 ตัดกับ 28 ด้านล่าง)
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    หลังจากตัดทอนทั้งหมด จะเหลือเพียง: <input type="text" class="answer-input" data-answer="3" data-step="3" placeholder="?"> × <input type="text" class="answer-input" data-answer="7" data-step="4" placeholder="?"> × <input type="text" class="answer-input" data-answer="3" data-step="5" placeholder="?">
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    ดังนั้นผลลัพธ์คือ = <input type="text" class="answer-input" data-answer="63" data-step="6" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 63 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 6 ================= -->
+        <div class="problem-section" id="q6">
+            <div class="problem-box">
+                ข้อ 6: กำหนดให้<br>
+                A = 2<div class="frac"><span>3</span><span class="bottom">4</span></div> + <div class="frac"><span>3</span><span class="bottom">7</span></div><br>
+                B = <div class="frac"><span>6</span><span class="bottom">8</span></div> − <div class="frac"><span>4</span><span class="bottom">7</span></div><br>
+                C = <div class="frac"><span>7</span><span class="bottom">21</span></div> ÷ <div class="frac"><span>8</span><span class="bottom">18</span></div><br>
+                จงหาผลต่างของจำนวนที่มากที่สุดกับจำนวนที่น้อยที่สุด
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> คำนวณ A, B, C ให้อยู่ในรูปเศษส่วนที่มีส่วนเท่ากัน (เช่น ส่วน 28) เพื่อเปรียบเทียบค่า</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: คำนวณหาค่า A, B, C (ทำส่วนให้เป็น 28)</div>
+                <div class="equation">
+                    A = <div class="frac"><span>11</span><span class="bottom">4</span></div> + <div class="frac"><span>3</span><span class="bottom">7</span></div> = <div class="frac"><span>77 + 12</span><span class="bottom">28</span></div> = <div class="frac"><span><input type="text" id="q6-a" class="answer-input" data-answer="89" data-step="1" placeholder="?"></span><span class="bottom">28</span></div>
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    B = <div class="frac"><span>3</span><span class="bottom">4</span></div> − <div class="frac"><span>4</span><span class="bottom">7</span></div> = <div class="frac"><span>21 - 16</span><span class="bottom">28</span></div> = <div class="frac"><span><input type="text" id="q6-b" class="answer-input" data-answer="5" data-step="2" placeholder="?"></span><span class="bottom">28</span></div>
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    C = <div class="frac"><span>1</span><span class="bottom">3</span></div> × <div class="frac"><span>9</span><span class="bottom">4</span></div> = <div class="frac"><span>3</span><span class="bottom">4</span></div> = <div class="frac"><span><input type="text" id="q6-c" class="answer-input" data-answer="21" data-step="3" placeholder="?"></span><span class="bottom">28</span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="4">
+                <div class="step-title">ขั้นตอนที่ 2: เปรียบเทียบและหาผลต่าง</div>
+                <div class="equation">
+                    มากที่สุดคือ A และ น้อยที่สุดคือ B
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    ผลต่าง A − B = <div class="frac"><span><span class="dep-val" data-ref="q6-a">?</span></span><span class="bottom">28</span></div> − <div class="frac"><span><span class="dep-val" data-ref="q6-b">?</span></span><span class="bottom">28</span></div>
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    = <div class="frac"><span><input type="text" id="q6-diff" class="answer-input" data-answer="84" data-step="4" placeholder="?"></span><span class="bottom">28</span></div> = <input type="text" class="answer-input" data-answer="3" data-step="5" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 3 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 7 ================= -->
+        <div class="problem-section" id="q7">
+            <div class="problem-box">
+                ข้อ 7: ผลลัพธ์ของ ( <div class="frac"><span>4</span><span class="bottom">9</span></div> × 1,832 ) − ( <div class="frac"><span>4</span><span class="bottom">9</span></div> × 1,976 ) + ( <div class="frac"><span>4</span><span class="bottom">9</span></div> × 468 ) เท่ากับเท่าใด
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> ใช้สมบัติการแจกแจง (ดึงตัวร่วม) <code>4/9</code> ออกมาเพื่อลดภาระการคูณเลขเยอะๆ</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: ดึงตัวร่วม 4/9 ออกมา</div>
+                <div class="equation">
+                    = <div class="frac"><span>4</span><span class="bottom">9</span></div> × ( 1,832 − <input type="text" id="q7-1" class="answer-input" data-answer="1976" data-step="1" placeholder="?"> + <input type="text" id="q7-2" class="answer-input" data-answer="468" data-step="2" placeholder="?"> )
+                </div>
+            </div>
+
+            <div class="step-container" data-step="3">
+                <div class="step-title">ขั้นตอนที่ 2: คำนวณตัวเลขในวงเล็บ</div>
+                <div class="equation">
+                    1,832 − <span class="dep-val" data-ref="q7-1">?</span> + <span class="dep-val" data-ref="q7-2">?</span> = <input type="text" id="q7-3" class="answer-input" data-answer="324" data-step="3" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="step-container" data-step="4">
+                <div class="step-title">ขั้นตอนที่ 3: คำนวณผลลัพธ์สุดท้าย</div>
+                <div class="equation">
+                    <div class="frac"><span>4</span><span class="bottom">9</span></div> × <span class="dep-val" data-ref="q7-3">?</span> = <input type="text" class="answer-input" data-answer="144" data-step="4" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 144 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 8 ================= -->
+        <div class="problem-section" id="q8">
+            <div class="problem-box">
+                ข้อ 8: ผลลัพธ์ของ ( 1 + <div class="frac"><span>1</span><span class="bottom">3</span></div> ) × ( 1 + <div class="frac"><span>1</span><span class="bottom">4</span></div> ) × ... × ( 1 + <div class="frac"><span>1</span><span class="bottom">8</span></div> )
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> บวกเลขในวงเล็บแต่ละอันให้เสร็จก่อน จะพบว่าตัวส่วนกับตัวเศษของวงเล็บถัดไปจะตัดทอนกันได้พอดี (Telescopic Product)</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: แปลงเป็นเศษเกิน</div>
+                <div class="equation">
+                    = <div class="frac"><span><input type="text" id="q8-1" class="answer-input" data-answer="4" data-step="1" placeholder="?"></span><span class="bottom">3</span></div> 
+                    × <div class="frac"><span><input type="text" id="q8-2" class="answer-input" data-answer="5" data-step="2" placeholder="?"></span><span class="bottom">4</span></div> 
+                    × <div class="frac"><span>6</span><span class="bottom">5</span></div> × ... × 
+                    <div class="frac"><span><input type="text" id="q8-3" class="answer-input" data-answer="9" data-step="3" placeholder="?"></span><span class="bottom">8</span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="4">
+                <div class="step-title">ขั้นตอนที่ 2: ตัดทอนเศษส่วนต่อเนื่อง</div>
+                <div class="equation">
+                    ตัวเศษ 4 ตัดกับตัวส่วน 4, ตัวเศษ 5 ตัดกับตัวส่วน 5 ไปเรื่อยๆ
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    จะเหลือเพียง ตัวเศษตัวสุดท้าย คือ <span class="dep-val" data-ref="q8-3">?</span> และตัวส่วนตัวแรก คือ 3
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    = <div class="frac"><span><span class="dep-val" data-ref="q8-3">?</span></span><span class="bottom">3</span></div> = <input type="text" class="answer-input" data-answer="3" data-step="4" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 3 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 9 ================= -->
+        <div class="problem-section" id="q9">
+            <div class="problem-box">
+                ข้อ 9: ผลลัพธ์ของ ( 1 + <div class="frac"><span>1</span><span class="bottom">2</span></div> ) × ( 1 + <div class="frac"><span>1</span><span class="bottom">3</span></div> ) × ... × ( 1 + <div class="frac"><span>1</span><span class="bottom">2007</span></div> )
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> เหมือนข้อ 8 เด๊ะๆ แค่ตัวเลขเยอะขึ้น ไม่ต้องตกใจ ตัดทอนไปเรื่อยๆ จะเหลือแค่เศษตัวท้ายกับส่วนตัวแรก</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: แปลงเป็นเศษเกิน</div>
+                <div class="equation">
+                    = <div class="frac"><span>3</span><span class="bottom">2</span></div> 
+                    × <div class="frac"><span>4</span><span class="bottom">3</span></div> 
+                    × <div class="frac"><span>5</span><span class="bottom">4</span></div> × ... × 
+                    <div class="frac"><span><input type="text" id="q9-1" class="answer-input" data-answer="2008" data-step="1" placeholder="?"></span><span class="bottom">2007</span></div>
+                </div>
+            </div>
+
+            <div class="step-container" data-step="2">
+                <div class="step-title">ขั้นตอนที่ 2: ตัดทอนและหาผลลัพธ์</div>
+                <div class="equation">
+                    เมื่อตัดทอนกันหมด จะเหลือเศษตัวท้ายคือ <span class="dep-val" data-ref="q9-1">?</span> และส่วนตัวแรกคือ 2
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    = <div class="frac"><span><span class="dep-val" data-ref="q9-1">?</span></span><span class="bottom">2</span></div> = <input type="text" class="answer-input" data-answer="1004" data-step="2" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 1004 ✴️</div>
+        </div>
+
+        <!-- ================= ข้อ 10 ================= -->
+        <div class="problem-section" id="q10">
+            <div class="problem-box">
+                ข้อ 10: กำหนดให้ ( 1 + <div class="frac"><span>1</span><span class="bottom">2</span></div> ) × ( 1 + <div class="frac"><span>1</span><span class="bottom">3</span></div> ) × ... × ( 1 + <div class="frac"><span>1</span><span class="bottom">a</span></div> ) = 99 จงหาค่าของ a
+            </div>
+            <div class="hint-box"><b>เทคนิค:</b> ใช้หลักการตัดทอนเศษส่วนเหมือนข้อก่อนหน้า เพื่อจัดรูปฝั่งซ้ายของสมการให้อยู่ในรูปตัวแปร a อย่างง่าย</div>
+            
+            <div class="step-container" data-step="1">
+                <div class="step-title">ขั้นตอนที่ 1: แปลงฝั่งซ้ายเป็นเศษเกินและตัดทอน</div>
+                <div class="equation">
+                    <div class="frac"><span>3</span><span class="bottom">2</span></div> × <div class="frac"><span>4</span><span class="bottom">3</span></div> × ... × <div class="frac"><span><input type="text" id="q10-1" class="answer-input" data-answer="a+1" data-step="1" placeholder="?"></span><span class="bottom">a</span></div> = 99
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    หลังตัดทอนจะเหลือ: <div class="frac"><span><span class="dep-val" data-ref="q10-1">?</span></span><span class="bottom">2</span></div> = 99
+                </div>
+            </div>
+
+            <div class="step-container" data-step="2">
+                <div class="step-title">ขั้นตอนที่ 2: แก้สมการหาค่า a</div>
+                <div class="equation">
+                    ย้าย 2 ไปคูณ: <span class="dep-val" data-ref="q10-1">?</span> = <input type="text" id="q10-2" class="answer-input" data-answer="198" data-step="2" placeholder="?">
+                </div>
+                <div class="equation" style="margin-top: 10px;">
+                    ย้าย 1 ไปลบ: a = <input type="text" class="answer-input" data-answer="197" data-step="3" placeholder="?">
+                </div>
+            </div>
+            
+            <div class="success-message">🎉 ถูกต้องครับ! ตอบ 197 ✴️</div>
+        </div>
+
+    </div>
+
+    <!-- Bottom Nav Buttons -->
+    <div class="bottom-nav">
+        <button class="bottom-btn" id="prevBtn">« ก่อนหน้า</button>
+        <button class="bottom-btn" id="nextBtn">ถัดไป »</button>
+    </div>
+
+</div>
+
+<script>
+    // System logic for problem tabs and navigation
+    const navBtns = document.querySelectorAll('.nav-btn');
+    const sections = document.querySelectorAll('.problem-section');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    let currentIndex = 0;
+    const maxIndex = navBtns.length - 1;
+
+    function updateNavState() {
+        // Update active class
+        navBtns.forEach((btn, index) => {
+            if (index === currentIndex) {
+                btn.classList.add('active');
+                // Auto scroll tab into view
+                btn.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+
+        // Show corresponding section
+        sections.forEach((section, index) => {
+            if (index === currentIndex) {
+                section.classList.add('active');
+            } else {
+                section.classList.remove('active');
+            }
+        });
+
+        // Update Prev/Next buttons
+        prevBtn.disabled = currentIndex === 0;
+        nextBtn.disabled = currentIndex === maxIndex;
+    }
+
+    // Click on nav tab
+    navBtns.forEach((btn, index) => {
+        btn.addEventListener('click', () => {
+            currentIndex = index;
+            updateNavState();
+        });
+    });
+
+    // Click on Prev button
+    prevBtn.addEventListener('click', () => {
+        if (currentIndex > 0) {
+            currentIndex--;
+            updateNavState();
+        }
+    });
+
+    // Click on Next button
+    nextBtn.addEventListener('click', () => {
+        if (currentIndex < maxIndex) {
+            currentIndex++;
+            updateNavState();
+        }
+    });
+
+    // Initialize first state
+    updateNavState();
+
+    // Step-by-step logic independently for each section
+    sections.forEach((section, secIndex) => {
+        const inputs = section.querySelectorAll('.answer-input');
+        const totalSteps = inputs.length;
+
+        function markCorrect(input) {
+            input.value = input.dataset.answer;
+            input.classList.add('correct');
+            input.readOnly = true;
+            input.placeholder = ''; 
+            input.closest('.step-container').classList.add('completed');
+            
+            // Reveal any dependent static texts in subsequent steps
+            if (input.id) {
+                const deps = document.querySelectorAll('.dep-val[data-ref="' + input.id + '"]');
+                deps.forEach(dep => {
+                    dep.textContent = input.dataset.answer;
+                    dep.classList.add('revealed');
+                });
+            }
+        }
+
+        inputs.forEach(input => {
+            input.addEventListener('input', function() {
+                // allow spacing differences for text inputs like "a+1"
+                const userAnswer = this.value.trim().replace(/\s+/g, '');
+                const correctAnswer = this.dataset.answer.replace(/\s+/g, '');
+                const currentStep = parseInt(this.dataset.step);
+
+                if (userAnswer === correctAnswer) {
+                    markCorrect(this);
+
+                    // Auto-fill previous steps in THIS problem
+                    inputs.forEach(otherInput => {
+                        const stepNum = parseInt(otherInput.dataset.step);
+                        if (stepNum < currentStep && !otherInput.classList.contains('correct')) {
+                            markCorrect(otherInput);
+                        }
+                    });
+
+                    // Check if entire problem is completed
+                    const correctInputs = section.querySelectorAll('.answer-input.correct');
+                    if (correctInputs.length === totalSteps) {
+                        section.querySelector('.success-message').style.display = 'block';
+                        // Mark the nav tab as completed
+                        navBtns[secIndex].classList.add('completed-tab');
+                    }
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>
